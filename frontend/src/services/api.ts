@@ -3,6 +3,7 @@ import type {
   EvidenceRecord,
   Investigation,
   InvestigationCreatePayload,
+  InvestigationGitHistory,
   TimelineEvent,
 } from "../types/investigation";
 import type { ProposedPatch } from "../types/patch";
@@ -180,6 +181,16 @@ export function getInvestigationEvidence(
 ): Promise<EvidenceRecord[]> {
   return requestJson<EvidenceRecord[]>(
     `/api/investigations/${encodeURIComponent(investigationId)}/evidence`,
+    { method: "GET", signal }
+  );
+}
+
+export function getInvestigationGitHistory(
+  investigationId: string,
+  signal?: AbortSignal
+): Promise<InvestigationGitHistory> {
+  return requestJson<InvestigationGitHistory>(
+    `/api/investigations/${encodeURIComponent(investigationId)}/git-history`,
     { method: "GET", signal }
   );
 }

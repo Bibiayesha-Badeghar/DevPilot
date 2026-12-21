@@ -36,6 +36,8 @@ Base URL: `http://127.0.0.1:8000` (OpenAPI interactive docs at `/docs`).
   - Returns chronological `TimelineEvent` records ordered by `sequence_number`.
 - `GET /api/investigations/{investigation_id}/evidence`
   - Returns `EvidenceRecord` items separated into `confirmed_fact` and `observed_evidence`.
+- `GET /api/investigations/{investigation_id}/git-history?limit=12`
+  - Returns bounded read-only Git commit history touching localized `relevant_files` (`git_available: false` cleanly for non-Git directories).
 
 ## Patch Review, Approval & Rollback
 

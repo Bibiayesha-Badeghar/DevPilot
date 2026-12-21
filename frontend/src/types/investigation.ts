@@ -63,3 +63,20 @@ export interface InvestigationCreatePayload {
   title?: string;
   expected_behavior?: string;
 }
+
+export interface GitCommitRecord {
+  commit_hash: string;
+  short_hash: string;
+  author: string;
+  committed_at: string;
+  subject: string;
+  files_touched: string[];
+}
+
+export interface InvestigationGitHistory {
+  investigation_id: string;
+  git_available: boolean;
+  files_queried: string[];
+  commits: GitCommitRecord[];
+  note: string;
+}

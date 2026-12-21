@@ -8,6 +8,7 @@ import {
   Play,
   RefreshCw,
 } from "lucide-react";
+import { BugReplayPanel } from "../components/BugReplayPanel";
 import { EvidencePanel } from "../components/EvidencePanel";
 import { InvestigationReportPanel } from "../components/InvestigationReportPanel";
 import { PatchReviewPanel } from "../components/PatchReviewPanel";
@@ -63,7 +64,7 @@ export function InvestigationWorkspace({
 
   const [selectedInvestigationId, setSelectedInvestigationId] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<
-    "overview" | "patch" | "tests" | "report"
+    "overview" | "replay" | "patch" | "tests" | "report"
   >("overview");
   const {
     investigation,
@@ -553,6 +554,19 @@ export function InvestigationWorkspace({
               <button
                 type="button"
                 role="tab"
+                aria-selected={detailTab === "replay"}
+                onClick={() => setDetailTab("replay")}
+                className={`dp-focus rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  detailTab === "replay"
+                    ? "border-edge-strong bg-active text-fg"
+                    : "border-transparent text-fg-secondary hover:bg-hover hover:text-fg"
+                }`}
+              >
+                Bug Replay &amp; Rewind
+              </button>
+              <button
+                type="button"
+                role="tab"
                 aria-selected={detailTab === "patch"}
                 onClick={() => setDetailTab("patch")}
                 className={`dp-focus rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
@@ -646,6 +660,15 @@ export function InvestigationWorkspace({
                   />
                 </section>
               </div>
+            )}
+
+            {detailTab === "replay" && (
+              <BugReplayPanel
+                investigation={investigation}
+                timeline={timeline}
+                patch={patch}
+                testsInfo={testsInfo}
+              />
             )}
 
             {detailTab === "patch" && (

@@ -22,6 +22,7 @@ Developers often cannot trust autonomous AI debugging tools when they guess fixe
 ## Features
 
 - **Project Workspace & Repository Explorer**: Register local repositories via absolute path, inspect detected languages and manifests, browse an exclusion-filtered directory tree, search code with redacted contextual snippets, and preview source files side-by-side.
+- **Interactive Bug Replay, Rewind & Git History**: Rewind or play back every recorded investigation frame step-by-step (`#1` intake → search → AST trace → hypothesis → patch proposal → approval/rollback → `pytest` verification) with a timeline scrubber, paired with bounded read-only `git log` commit history on localized files.
 - **Multi-Stage Investigation & Epistemic Timeline**: Parses bug reports, extracts technical identifiers cleanly (filtering generic instruction filler words), ranks candidate files by architectural role, and persists every step in SQLite with expandable JSON payloads.
 - **Read-Only Static AST & Workflow Tracing**: Distinguishes imports, unused imports, direct function calls, class inheritance, route handlers, frontend requests, test-to-implementation links, and unverified assumptions—without claiming runtime dataflow coverage.
 - **Provider-Agnostic LLM Layer with Honest Fallback**: Supports Gemini, OpenAI-compatible, and Anthropic REST APIs via `.env`. Without an API key (or on transient error), DevPilot runs in **Deterministic Limited Analysis Mode** and surfaces that mode clearly in the UI.
@@ -50,7 +51,7 @@ DevPilot/
 │   │   ├── services/                       # Project, repository, search, investigation, patch, pytest runner, LLM
 │   │   ├── tools/                          # Registered read-only tool registry (analyzer, search, AST)
 │   │   └── main.py                         # FastAPI application entrypoint
-│   ├── tests/                              # 49 automated backend pytest tests
+│   ├── tests/                              # 53 automated backend pytest tests
 │   └── requirements.txt                    # Python dependencies
 ├── frontend/
 │   ├── src/
@@ -118,7 +119,7 @@ See [docs/architecture.md](docs/architecture.md) for the detailed module breakdo
 | **Persistence** | SQLAlchemy 2.0, SQLite |
 | **Static Analysis & Agents** | Python AST inspection, registered read-only tools, httpx LLM abstraction |
 | **Frontend** | React 19, TypeScript, Vite, Tailwind CSS v4, Lucide Icons |
-| **Testing & CI/CD** | pytest (49 tests), Vitest & Testing Library (14 tests), GitHub Actions |
+| **Testing & CI/CD** | pytest (53 tests), Vitest & Testing Library (16 tests), GitHub Actions |
 
 ---
 
@@ -167,10 +168,10 @@ Open `http://127.0.0.1:5173` in your browser. Vite proxies `/api/*` requests to 
 ## Running Tests
 
 ```powershell
-# Backend test suite (49 tests: security, repo explorer, localization, regression workflows, LLM fallback, patch & pytest runner)
+# Backend test suite (53 tests: security, repo explorer, localization, regression workflows, git history, LLM fallback, patch & pytest runner)
 backend\.venv\Scripts\python.exe -m pytest backend\tests -v
 
-# Frontend unit tests (14 tests across all panels and theme switching)
+# Frontend unit tests (16 tests across all panels, replay controls, and theme switching)
 npm --prefix frontend test
 
 # Frontend TypeScript check & production build
@@ -192,6 +193,7 @@ npm --prefix frontend run build
 | `/api/investigations` | `GET`, `POST` | Start or list bug investigations |
 | `/api/investigations/{id}/timeline` | `GET` | Chronological execution timeline events |
 | `/api/investigations/{id}/evidence` | `GET` | Confirmed facts and observed code evidence |
+| `/api/investigations/{id}/git-history` | `GET` | Bounded read-only Git commit log for localized files |
 | `/api/investigations/{id}/patch` | `GET` | Latest proposed patch, unified diff, and backup status |
 | `/api/investigations/{id}/approve` | `POST` | Human-gated patch application with SHA-256 verification |
 | `/api/investigations/{id}/reject` | `POST` | Reject proposed patch without modifying files |
@@ -227,7 +229,7 @@ Full endpoint details are documented in [docs/api.md](docs/api.md).
 - **Agentic & Deterministic Engineering**: Multi-stage bug localization, static Python AST analysis, and strict separation of confirmed evidence vs. unverified hypotheses.
 - **Application Security**: Canonical path containment, symlink escape checks, sensitive-file exclusions, API key redaction, and SHA-256 integrity checks before patch writes.
 - **Full-Stack Architecture**: FastAPI + Pydantic v2 + SQLAlchemy 2.0/SQLite paired with React 19 + TypeScript + Tailwind CSS v4 semantic design tokens.
-- **Testing & CI/CD**: 63 automated backend + frontend tests, TypeScript verification, and GitHub Actions CI workflows.
+- **Testing & CI/CD**: 69 automated backend + frontend tests, TypeScript verification, and GitHub Actions CI workflows.
 
 ---
 

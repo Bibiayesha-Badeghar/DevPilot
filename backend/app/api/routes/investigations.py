@@ -9,6 +9,7 @@ from app.db.database import get_db, get_session_factory
 from app.schemas.investigation import (
     EvidenceRecordResponse,
     InvestigationCreateRequest,
+    InvestigationGitHistoryResponse,
     InvestigationResponse,
     TimelineEventResponse,
 )
@@ -19,6 +20,7 @@ from app.schemas.verification import (
     TestExecutionResponse,
     TestRunRequest,
 )
+from app.services.git_history_service import get_investigation_git_history
 from app.services.investigation_service import (
     create_investigation,
     get_investigation,
@@ -121,6 +123,24 @@ def get_evidence(
 ) -> list[EvidenceRecordResponse]:
     """Return categorized confirmed facts and observed evidence."""
     return get_investigation_evidence(db=db, investigation_id=investigation_id)
+
+
+@router.get(
+    "/{investigation_id}/git-history",
+    response_model=InvestigationGitHistoryResponse,
+    summary="Get read-only Git commit history touching localized files",
+)
+def get_git_history(
+    investigation_id: str,
+    limit: int = Query(default=12, ge=1, le=25),
+    db: Session = Depends(get_db),
+) -> InvestigationGitHistoryResponse:
+    """Return bounded commit history for localized files (gracefully empty if non-Git)."""
+    return get_investigation_git_history(
+        db=db,
+        investigation_id=investigation_id,
+        limit=limit,
+    )
 
 
 @router.get(

@@ -77,3 +77,24 @@ class EvidenceRecordResponse(BaseModel):
     snippet: list[dict[str, Any]]
     relevance_score: float
     created_at: datetime
+
+
+class GitCommitRecord(BaseModel):
+    """Read-only Git commit metadata touching localized repository files."""
+
+    commit_hash: str
+    short_hash: str
+    author: str
+    committed_at: str
+    subject: str
+    files_touched: list[str]
+
+
+class InvestigationGitHistoryResponse(BaseModel):
+    """Bounded chronological commit history for files inspected by an investigation."""
+
+    investigation_id: str
+    git_available: bool
+    files_queried: list[str]
+    commits: list[GitCommitRecord]
+    note: str
